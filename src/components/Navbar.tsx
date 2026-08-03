@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Coffee, ShoppingCart, User, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { itemCount } = useCart();
 
   return (
     <nav className="bg-amber-900 text-amber-50 shadow-md">
@@ -30,9 +32,14 @@ export default function Navbar() {
             </Link>
           )}
 
-          <Link to="/carrito" className="hover:text-amber-200 transition">
-            <ShoppingCart size={22} />
-          </Link>
+          <Link to="/carrito" className="relative hover:text-amber-200 transition">
+  <ShoppingCart size={22} />
+  {itemCount > 0 && (
+    <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+      {itemCount}
+    </span>
+  )}
+</Link>
 
           {user ? (
             <div className="flex items-center gap-3">

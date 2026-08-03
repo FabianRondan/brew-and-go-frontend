@@ -64,3 +64,13 @@ export interface Reservation {
   status: ReservationStatus;
   table?: Table;
 }
+
+export interface CartItem {
+  productId: string;
+  productName: string;
+  variantId: string;
+  variantName: string;
+  price: number;
+  quantity: number;
+  stock: number;
+}
