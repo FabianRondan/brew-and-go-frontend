@@ -6,6 +6,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Cart from './pages/Cart';
 import MyOrders from './pages/MyOrders';
+import AdminPanel from './pages/admin/AdminPanel';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
@@ -17,7 +19,22 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Register />} />
         <Route path="/carrito" element={<Cart />} />
-        <Route path="/mis-pedidos" element={<MyOrders />} />
+        <Route
+          path="/mis-pedidos"
+          element={
+            <ProtectedRoute>
+              <MyOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN', 'EMPLEADO']}>
+              <AdminPanel />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </div>
   );
