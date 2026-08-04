@@ -26,6 +26,12 @@ export default function Navbar() {
             </Link>
           )}
 
+          {user && (
+  <Link to="/reservas" className="hover:text-amber-200 transition">
+    Reservas
+  </Link>
+)}
+
           {(user?.role === 'ADMIN' || user?.role === 'EMPLEADO') && (
             <Link to="/admin" className="hover:text-amber-200 transition">
               Panel admin

@@ -8,6 +8,7 @@ import Cart from './pages/Cart';
 import MyOrders from './pages/MyOrders';
 import AdminPanel from './pages/admin/AdminPanel';
 import ProtectedRoute from './components/ProtectedRoute';
+import Reservations from './pages/Reservations';
 
 function App() {
   return (
@@ -32,6 +33,14 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={['ADMIN', 'EMPLEADO']}>
               <AdminPanel />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reservas"
+          element={
+            <ProtectedRoute>
+              <Reservations />
             </ProtectedRoute>
           }
         />
