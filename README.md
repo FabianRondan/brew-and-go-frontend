@@ -1,75 +1,80 @@
-# React + TypeScript + Vite
+# brew&go — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interfaz web para brew&go, una plataforma de pedidos online y reservas para cafetería/restaurante. Construida con React, TypeScript y Tailwind CSS, consumiendo una API REST propia.
 
-Currently, two official plugins are available:
+Proyecto de portfolio para demostrar un flujo de ecommerce completo: catálogo, carrito, checkout, historial de pedidos, reservas de mesa y panel de administración.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Capturas
 
-## React Compiler
+### Inicio
+![Home](./screenshots/home.png)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Menú
+![Menú](./screenshots/menu.png)
 
-## Expanding the ESLint configuration
+### Carrito de compras
+![Carrito](./screenshots/carrito.png)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Mis pedidos
+![Mis pedidos](./screenshots/pedidos.png)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Reservas de mesa
+![Reservas](./screenshots/reservas.png)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Panel de administración — Pedidos
+![Admin Pedidos](./screenshots/admin-pedidos.png)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Panel de administración — Productos
+![Admin Productos](./screenshots/admin-productos.png)
 
+### Ingreso
+![Login](./screenshots/login.png)
+
+## Stack
+
+- **React 19** + **TypeScript**
+- **Vite** como bundler
+- **Tailwind CSS 4** para estilos
+- **React Router** para navegación
+- **Axios** para consumo de la API
+- **Lucide React** para iconografía
+
+## Arquitectura
+
+src/
+├── api/ # Funciones que consumen el backend (axios)
+├── components/ # Componentes reutilizables (Navbar, ProductCard, OrderCard...)
+├── context/ # Estado global (autenticación, carrito)
+├── pages/ # Pantallas de la aplicación
+│ └── admin/ # Panel de administración
+├── types/ # Interfaces TypeScript compartidas
+
+## Funcionalidades
+
+- Registro e inicio de sesión con JWT persistente
+- Catálogo de productos con filtro por categoría y buscador
+- Carrito de compras con control de stock en tiempo real
+- Checkout que crea el pedido contra la API (el precio se recalcula siempre en el backend)
+- Historial de pedidos del cliente, separado en pedidos activos e historial, con timeline visual del estado
+- Sistema de reservas de mesa
+- Panel de administración con control de acceso por rol:
+  - Gestión completa de pedidos (ver todos, cambiar estado)
+  - Gestión de catálogo (crear categorías, productos y variantes)
+- Diseño responsive con menú mobile
+
+## Instalación local
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Requiere que el [backend](https://github.com/FabianRondan/brew-and-go-backend) esté corriendo en `http://localhost:4000`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Repositorio del backend
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+[brew-and-go-backend](https://github.com/FabianRondan/brew-and-go-backend)
 
-```
+## Autor
+
+Nelson Fabian Rondán (Shaggy) — Desarrollador Oracle APEX/PL/SQL, Node.js
