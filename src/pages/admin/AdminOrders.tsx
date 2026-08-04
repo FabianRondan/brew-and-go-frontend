@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
+import { Clock, ChefHat, CheckCircle2, PackageCheck, XCircle, PackageOpen } from 'lucide-react';
 import { getAllOrders, updateOrderStatus } from '../../api/orders';
 import type { Order, OrderStatus } from '../../types';
 
 const STATUS_OPTIONS: OrderStatus[] = ['PENDIENTE', 'PREPARANDO', 'LISTO', 'ENTREGADO', 'CANCELADO'];
 
-const STATUS_COLORS: Record<OrderStatus, string> = {
-  PENDIENTE: 'bg-yellow-100 text-yellow-800',
-  PREPARANDO: 'bg-blue-100 text-blue-800',
-  LISTO: 'bg-green-100 text-green-800',
-  ENTREGADO: 'bg-gray-100 text-gray-800',
-  CANCELADO: 'bg-red-100 text-red-800',
+const STATUS_CONFIG: Record<OrderStatus, { label: string; badge: string; bar: string; icon: typeof Clock }> = {
+  PENDIENTE: { label: 'Pendiente', badge: 'bg-yellow-100 text-yellow-800', bar: 'bg-yellow-400', icon: Clock },
+  PREPARANDO: { label: 'Preparando', badge: 'bg-blue-100 text-blue-800', bar: 'bg-blue-400', icon: ChefHat },
+  LISTO: { label: 'Listo', badge: 'bg-green-100 text-green-800', bar: 'bg-green-500', icon: CheckCircle2 },
+  ENTREGADO: { label: 'Entregado', badge: 'bg-gray-100 text-gray-700', bar: 'bg-gray-400', icon: PackageCheck },
+  CANCELADO: { label: 'Cancelado', badge: 'bg-red-100 text-red-800', bar: 'bg-red-400', icon: XCircle },
 };
+
+type FilterOption = 'TODOS' | OrderStatus;
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<FilterOption>('TODOS');
 
   useEffect(() => {
     loadOrders();
@@ -24,7 +28,7 @@ export default function AdminOrders() {
   async function loadOrders() {
     try {
       const data = await getAllOrders();
-      setOrders(data);
+      setOrders(data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
     } catch (err) {
       console.error(err);
     } finally {
@@ -47,57 +51,150 @@ export default function AdminOrders() {
   }
 
   if (loading) {
-    return <div className="text-center py-16 text-amber-700">Cargando pedidos...</div>;
+    return <div className="text-center py-12 text-amber-700">Cargando pedidos...</div>;
   }
+
+  const counts = STATUS_OPTIONS.reduce((acc, status) => {
+    acc[status] = orders.filter((o) => o.status === status).length;
+    return acc;
+  }, {} as Record<OrderStatus, number>);
+
+  const activeCount = counts.PENDIENTE + counts.PREPARANDO + counts.LISTO;
+  const totalRevenue = orders
+  .filter((o) => o.status !== 'CANCELADO')
+  .reduce((sum, o) => sum + Number(o.total), 0);
+
+  const filteredOrders = filter === 'TODOS' ? orders : orders.filter((o) => o.status === filter);
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-amber-900 mb-4">Todos los pedidos</h2>
+      {/* Resumen */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-amber-100 p-4">
+          <p className="text-xs text-amber-500 font-medium">Pedidos activos</p>
+          <p className="text-2xl font-bold text-amber-900 mt-1">{activeCount}</p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm border border-amber-100 p-4">
+          <p className="text-xs text-amber-500 font-medium">Total pedidos</p>
+          <p className="text-2xl font-bold text-amber-900 mt-1">{orders.length}</p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm border border-amber-100 p-4 col-span-2 sm:col-span-1">
+          <p className="text-xs text-amber-500 font-medium">Ingresos</p>
+          <p className="text-2xl font-bold text-amber-900 mt-1">₲{totalRevenue.toLocaleString('es-PY')}</p>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm border border-amber-100 p-4">
+          <p className="text-xs text-amber-500 font-medium">Cancelados</p>
+          <p className="text-2xl font-bold text-amber-900 mt-1">{counts.CANCELADO}</p>
+        </div>
+      </div>
 
-      {orders.length === 0 ? (
-        <p className="text-amber-700">No hay pedidos todavía.</p>
+      {/* Filtros */}
+      <div className="flex gap-2 mb-5 flex-wrap">
+        <button
+          onClick={() => setFilter('TODOS')}
+          className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition ${
+            filter === 'TODOS'
+              ? 'bg-amber-900 text-amber-50'
+              : 'bg-white text-amber-900 border border-amber-200 hover:border-amber-400'
+          }`}
+        >
+          Todos ({orders.length})
+        </button>
+        {STATUS_OPTIONS.map((status) => (
+          <button
+            key={status}
+            onClick={() => setFilter(status)}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition ${
+              filter === status
+                ? 'bg-amber-900 text-amber-50'
+                : 'bg-white text-amber-900 border border-amber-200 hover:border-amber-400'
+            }`}
+          >
+            {STATUS_CONFIG[status].label} ({counts[status]})
+          </button>
+        ))}
+      </div>
+
+      {filteredOrders.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-amber-100 py-14 px-6 text-center">
+          <PackageOpen className="mx-auto text-amber-200" size={40} />
+          <p className="text-amber-700 mt-3">No hay pedidos en este filtro.</p>
+        </div>
       ) : (
         <div className="space-y-3">
-          {orders.map((order) => (
-            <div key={order.id} className="bg-white rounded-xl shadow-sm p-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <p className="font-mono text-xs text-amber-500">#{order.id.slice(0, 8)}</p>
-                  <p className="text-sm text-amber-700">
-                    {(order as any).user?.name ?? 'Cliente'} — ₲{order.total.toLocaleString('es-PY')}
-                  </p>
-                </div>
+          {filteredOrders.map((order) => {
+            const config = STATUS_CONFIG[order.status];
+            const Icon = config.icon;
+            const date = new Date(order.createdAt).toLocaleString('es-PY', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            });
 
-                <div className="flex items-center gap-2">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[order.status]}`}>
-                    {order.status}
-                  </span>
+            return (
+              <div
+                key={order.id}
+                className="bg-white rounded-xl shadow-sm border border-amber-100 overflow-hidden flex"
+              >
+                <div className={`w-1.5 shrink-0 ${config.bar}`} />
 
-                  <select
-                    value={order.status}
-                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                    disabled={updatingId === order.id}
-                    className="border border-amber-200 rounded-lg px-2 py-1 text-sm"
-                  >
-                    {STATUS_OPTIONS.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
+                <div className="p-4 flex-1">
+                  <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-amber-400">#{order.id.slice(0, 8)}</span>
+                        <span className="text-xs text-amber-400">·</span>
+                        <span className="text-xs text-amber-500">{date}</span>
+                      </div>
+                      <p className="text-sm font-medium text-amber-900 mt-0.5">
+                        {(order as any).user?.name ?? 'Cliente'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${config.badge}`}
+                      >
+                        <Icon size={13} />
+                        {config.label}
+                      </span>
+
+                      <select
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                        disabled={updatingId === order.id}
+                        className="border border-amber-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:opacity-50"
+                      >
+                        {STATUS_OPTIONS.map((status) => (
+                          <option key={status} value={status}>
+                            {STATUS_CONFIG[status].label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 pt-3 border-t border-amber-50">
+                    {order.items.map((item) => (
+                      <div key={item.id} className="flex justify-between text-sm">
+                        <span className="text-amber-700">
+                          <span className="text-amber-400 font-medium">{item.quantity}×</span>{' '}
+                          {item.product?.name ?? 'Producto'}
+                          {item.variant ? <span className="text-amber-400"> · {item.variant.name}</span> : null}
+                        </span>
+                      </div>
                     ))}
-                  </select>
+                  </div>
+
+                  <div className="flex justify-between items-center pt-2 mt-1">
+                    <span className="text-xs text-amber-400">Total</span>
+                    <span className="font-bold text-amber-900">₲{Number(order.total).toLocaleString('es-PY')}</span>
+                  </div>
                 </div>
               </div>
-
-              <div className="mt-2 pt-2 border-t border-amber-50 space-y-0.5">
-                {order.items.map((item) => (
-                  <p key={item.id} className="text-xs text-amber-600">
-                    {item.quantity}x {item.product?.name ?? 'Producto'}
-                    {item.variant ? ` (${item.variant.name})` : ''}
-                  </p>
-                ))}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

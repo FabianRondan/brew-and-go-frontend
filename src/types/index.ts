@@ -73,4 +73,5 @@ export interface CartItem {
   price: number;
   quantity: number;
   stock: number;
+  imageUrl?: string | null;
 }

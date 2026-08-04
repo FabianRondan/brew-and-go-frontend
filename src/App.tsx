@@ -12,7 +12,7 @@ import Reservations from './pages/Reservations';
 
 function App() {
   return (
-    <div className="min-h-screen bg-amber-50">
+    <div className="min-h-screen bg-cream">
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />

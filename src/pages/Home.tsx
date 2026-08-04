@@ -72,7 +72,7 @@ export default function Home() {
       </section>
 
       {/* Destacado */}
-      <section className="bg-amber-100/60 py-14">
+      <section className="bg-cream-dark py-14">
         <div className="max-w-5xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <img
             src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=800&q=80"
