@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from './AuthContext';
@@ -9,31 +9,33 @@ const SOCKET_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api')
 
 export function SocketProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const socketRef = useRef<Socket | null>(null);
+  const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    const socket = io(SOCKET_URL);
-    socketRef.current = socket;
+    const newSocket = io(SOCKET_URL);
 
-    socket.on('connect', () => {
-  console.log('✅ Socket conectado:', socket.id);
-  if (user) {
-    socket.emit('join', { userId: user.id, role: user.role });
-    console.log('Emitiendo join:', { userId: user.id, role: user.role });
-  }
-});
+    newSocket.on('connect', () => {
+      console.log('✅ Socket conectado:', newSocket.id);
+      if (user) {
+        newSocket.emit('join', { userId: user.id, role: user.role });
+        console.log('Emitiendo join:', { userId: user.id, role: user.role });
+      }
+    });
 
-socket.on('connect_error', (err) => {
-  console.error('❌ Error de conexión socket:', err.message);
-});
+    newSocket.on('connect_error', (err) => {
+      console.error('❌ Error de conexión socket:', err.message);
+    });
+
+    setSocket(newSocket);
 
     return () => {
-      socket.disconnect();
+      newSocket.disconnect();
+      setSocket(null);
     };
   }, [user?.id]);
 
   return (
-    <SocketContext.Provider value={socketRef.current}>
+    <SocketContext.Provider value={socket}>
       {children}
     </SocketContext.Provider>
   );
