@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Coffee, Clock, MapPin, Star } from 'lucide-react';
+import Footer from '../components/Footer';
 
 export default function Home() {
   return (
@@ -104,6 +105,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+        <Footer />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { Coffee, ShoppingCart, User, LogOut, Menu, X, ChevronDown } from 'lucide-react';
+import { Coffee, ShoppingCart, User, LogOut, LogIn, Menu, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import ConfirmModal from './ConfirmModal';
@@ -105,11 +105,12 @@ export default function Navbar() {
               </div>
             ) : (
               <Link
-                to="/login"
-                className="bg-amber-50 text-amber-900 px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-100 transition"
-              >
-                Ingresar
-              </Link>
+  to="/login"
+  className="flex items-center gap-1.5 bg-amber-50 text-amber-900 pl-3.5 pr-4 py-2 rounded-full text-sm font-semibold shadow-sm hover:shadow-md hover:bg-white transition"
+>
+  <LogIn size={15} />
+  Ingresar
+</Link>
             )}
           </div>
 
@@ -166,12 +167,13 @@ export default function Navbar() {
               </div>
             ) : (
               <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="block bg-amber-50 text-amber-900 text-center px-4 py-2 rounded-lg text-sm font-medium"
-              >
-                Ingresar
-              </Link>
+  to="/login"
+  onClick={() => setMobileOpen(false)}
+  className="flex items-center justify-center gap-1.5 bg-amber-50 text-amber-900 px-4 py-2.5 rounded-full text-sm font-semibold shadow-sm"
+>
+  <LogIn size={15} />
+  Ingresar
+</Link>
             )}
           </div>
         </div>

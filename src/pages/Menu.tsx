@@ -85,15 +85,15 @@ export default function Menu() {
           <p className="text-amber-200 mt-1">Elegí tus favoritos y agregalos al carrito</p>
 
           <div className="relative mt-5 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-400" size={18} />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar producto..."
-              className="w-full bg-amber-50 text-amber-900 rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400 placeholder:text-amber-400"
-            />z
-          </div>
+  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-amber-500" size={18} />
+  <input
+    type="text"
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+    placeholder="Buscar producto..."
+    className="w-full bg-white text-amber-900 rounded-full pl-11 pr-4 py-3 shadow-md border border-white/50 focus:outline-none focus:ring-2 focus:ring-amber-400 placeholder:text-amber-400"
+  />
+</div>
         </div>
       </div>
 
