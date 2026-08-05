@@ -3,23 +3,24 @@ import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { Coffee, ShoppingCart, User, LogOut, Menu, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import ConfirmModal from './ConfirmModal';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
   const navigate = useNavigate();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-function handleLogout() {
-  if (confirm('¿Cerrar sesión?')) {
+  function handleLogout() {
     logout();
     setUserMenuOpen(false);
     setMobileOpen(false);
+    setShowLogoutConfirm(false);
     navigate('/');
   }
-}
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `px-3 py-2 rounded-lg text-sm font-medium transition ${
@@ -92,7 +93,7 @@ function handleLogout() {
                         <p className="text-xs text-amber-500 truncate">{user.email}</p>
                       </div>
                       <button
-                        onClick={handleLogout}
+                        onClick={() => setShowLogoutConfirm(true)}
                         className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"
                       >
                         <LogOut size={15} />
@@ -156,7 +157,7 @@ function handleLogout() {
                   <span className="text-sm">{user.name}</span>
                 </div>
                 <button
-                  onClick={handleLogout}
+                  onClick={() => setShowLogoutConfirm(true)}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-red-300 hover:bg-amber-800/60"
                 >
                   <LogOut size={15} />
@@ -175,6 +176,15 @@ function handleLogout() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={showLogoutConfirm}
+        title="Cerrar sesión"
+        message="¿Seguro que querés salir de tu cuenta?"
+        confirmLabel="Cerrar sesión"
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </nav>
   );
 }
