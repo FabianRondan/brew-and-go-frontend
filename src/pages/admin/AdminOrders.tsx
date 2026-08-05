@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSocket } from '../../context/SocketContext';
 import { Clock, ChefHat, CheckCircle2, PackageCheck, XCircle, PackageOpen } from 'lucide-react';
 import { getAllOrders, updateOrderStatus } from '../../api/orders';
 import type { Order, OrderStatus } from '../../types';
@@ -20,10 +21,28 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterOption>('TODOS');
+  const socket = useSocket();
+const [newOrderAlert, setNewOrderAlert] = useState(false);
 
   useEffect(() => {
     loadOrders();
   }, []);
+
+  useEffect(() => {
+  if (!socket) return;
+
+  function handleNewOrder(order: any) {
+    setOrders((prev) => [order, ...prev]);
+    setNewOrderAlert(true);
+    setTimeout(() => setNewOrderAlert(false), 4000);
+  }
+
+  socket.on('order:created', handleNewOrder);
+
+  return () => {
+    socket.off('order:created', handleNewOrder);
+  };
+}, [socket]);
 
   async function loadOrders() {
     try {
@@ -69,6 +88,13 @@ export default function AdminOrders() {
   return (
     <div>
       {/* Resumen */}
+
+    {newOrderAlert && (
+  <div className="bg-green-50 border border-green-200 text-green-800 text-sm px-4 py-3 rounded-xl mb-4 flex items-center gap-2 animate-in fade-in">
+    🔔 ¡Nuevo pedido recibido!
+  </div>
+)}
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div className="bg-white rounded-xl shadow-sm border border-amber-100 p-4">
           <p className="text-xs text-amber-500 font-medium">Pedidos activos</p>

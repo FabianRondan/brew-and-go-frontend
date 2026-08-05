@@ -4,6 +4,7 @@ import { PackageOpen, Coffee, ClipboardList } from 'lucide-react';
 import { getMyOrders } from '../api/orders';
 import type { Order } from '../types';
 import OrderCard from '../components/OrderCard';
+import { useSocket } from '../context/SocketContext';
 
 const ACTIVE_STATUSES = ['PENDIENTE', 'PREPARANDO', 'LISTO'];
 
@@ -12,6 +13,7 @@ export default function MyOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<'activos' | 'historial'>('activos');
+  const socket = useSocket();
 
   useEffect(() => {
     async function loadOrders() {
@@ -27,6 +29,22 @@ export default function MyOrders() {
 
     loadOrders();
   }, []);
+
+  useEffect(() => {
+  if (!socket) return;
+
+  function handleStatusUpdate(updatedOrder: any) {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === updatedOrder.id ? { ...o, status: updatedOrder.status } : o))
+    );
+  }
+
+  socket.on('order:statusUpdated', handleStatusUpdate);
+
+  return () => {
+    socket.off('order:statusUpdated', handleStatusUpdate);
+  };
+}, [socket]);
 
   const activeOrders = orders.filter((o) => ACTIVE_STATUSES.includes(o.status));
   const historyOrders = orders.filter((o) => !ACTIVE_STATUSES.includes(o.status));
