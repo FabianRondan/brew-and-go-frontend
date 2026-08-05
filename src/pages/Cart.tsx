@@ -4,11 +4,13 @@ import { Trash2, Minus, Plus, ShoppingBag, ShoppingCart } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { createOrder } from '../api/orders';
+import ConfirmModal from '../components/ConfirmModal';
 
 export default function Cart() {
   const { items, updateQuantity, removeItem, clearCart, total } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [itemToDelete, setItemToDelete] = useState<{ variantId: string; name: string } | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -131,7 +133,7 @@ export default function Cart() {
                     </p>
 
                     <button
-                      onClick={() => removeItem(item.variantId)}
+                      onClick={() => setItemToDelete({ variantId: item.variantId, name: item.productName })}
                       className="text-amber-300 hover:text-red-500 transition shrink-0"
                       aria-label="Eliminar"
                     >
@@ -178,6 +180,17 @@ export default function Cart() {
           )}
         </div>
       </div>
+
+      <ConfirmModal
+        open={itemToDelete !== null}
+        title="Eliminar producto"
+        message={`¿Seguro que querés sacar "${itemToDelete?.name}" del carrito?`}
+        onConfirm={() => {
+          if (itemToDelete) removeItem(itemToDelete.variantId);
+          setItemToDelete(null);
+        }}
+        onCancel={() => setItemToDelete(null)}
+      />
     </div>
   );
 }

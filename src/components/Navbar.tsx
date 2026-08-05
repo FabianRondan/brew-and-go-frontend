@@ -12,12 +12,14 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  function handleLogout() {
+function handleLogout() {
+  if (confirm('¿Cerrar sesión?')) {
     logout();
     setUserMenuOpen(false);
     setMobileOpen(false);
     navigate('/');
   }
+}
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `px-3 py-2 rounded-lg text-sm font-medium transition ${
