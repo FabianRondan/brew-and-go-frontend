@@ -16,10 +16,16 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      if (user) {
-        socket.emit('join', { userId: user.id, role: user.role });
-      }
-    });
+  console.log('✅ Socket conectado:', socket.id);
+  if (user) {
+    socket.emit('join', { userId: user.id, role: user.role });
+    console.log('Emitiendo join:', { userId: user.id, role: user.role });
+  }
+});
+
+socket.on('connect_error', (err) => {
+  console.error('❌ Error de conexión socket:', err.message);
+});
 
     return () => {
       socket.disconnect();
